@@ -1,6 +1,8 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
+const SVG_NUMBER = /^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/
+
 // Reads a logo SVG from the landing checkout and returns its own viewBox, the
 // width and height that viewBox gives, and the markup inside its <svg>
 // element, so the banner can nest it at any size in its own coordinates.
@@ -9,10 +11,14 @@ export function readLogo(root, file) {
   const open = source.match(/<svg[^>]*>/)
   const viewBox = open?.[0].match(/\sviewBox="([^"]+)"/)?.[1]
   if (!viewBox) throw new Error(`${file}: no viewBox on the <svg> element`)
-  const numbers = viewBox.trim().split(/[\s,]+/).map(Number)
+  // SVG's grammar: four numbers separated by whitespace or one comma. Each
+  // token is matched before Number(), which also takes hex, binary and ''.
+  const tokens = viewBox.trim().split(/\s*,\s*|\s+/)
+  const numbers = tokens.map(Number)
   const [width, height] = numbers.slice(2)
   if (
-    numbers.length !== 4 ||
+    tokens.length !== 4 ||
+    !tokens.every((token) => SVG_NUMBER.test(token)) ||
     !numbers.every(Number.isFinite) ||
     !(width > 0) ||
     !(height > 0)

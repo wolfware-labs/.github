@@ -47,6 +47,11 @@ test('a viewBox without four finite numbers and a positive size is an error nami
     '0 0 Infinity 10',
     '0 0 1e400 10',
     'a b 10 10',
+    '0x0 0 10 10',
+    '0b1 0 10 10',
+    '0 0 0x10 10',
+    '0,,0,10,10',
+    '0 0 10 10,',
   ]) {
     withLogo(`<svg viewBox="${viewBox}"><g/></svg>`, (dir) => {
       assert.throws(
@@ -54,6 +59,20 @@ test('a viewBox without four finite numbers and a positive size is an error nami
         /public\/a\.svg.*viewBox/,
         viewBox,
       )
+    })
+  }
+})
+
+test('every number form the SVG grammar allows is read', () => {
+  for (const [viewBox, size] of [
+    ['-5 -5 10 10', [10, 10]],
+    ['.5 +1 1e2 10', [100, 10]],
+    ['0 , 0 , 7.5E1 4.', [75, 4]],
+    ['  0\t0\n12 34  ', [12, 34]],
+  ]) {
+    withLogo(`<svg viewBox="${viewBox}"><g/></svg>`, (dir) => {
+      const { width, height } = readLogo(dir, 'public/a.svg')
+      assert.deepEqual([width, height], size, viewBox)
     })
   }
 })
