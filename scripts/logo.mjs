@@ -2,6 +2,10 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 const SVG_NUMBER = /^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/
+// SVG whitespace is space, tab, CR and LF only; JavaScript's \s and trim()
+// also take Unicode spaces such as U+00A0 and U+FEFF.
+const SVG_TRIM = /^[ \t\r\n]+|[ \t\r\n]+$/g
+const SVG_SEPARATOR = /[ \t\r\n]*,[ \t\r\n]*|[ \t\r\n]+/
 
 // Reads a logo SVG from the landing checkout and returns its own viewBox, the
 // width and height that viewBox gives, and the markup inside its <svg>
@@ -13,7 +17,7 @@ export function readLogo(root, file) {
   if (!viewBox) throw new Error(`${file}: no viewBox on the <svg> element`)
   // SVG's grammar: four numbers separated by whitespace or one comma. Each
   // token is matched before Number(), which also takes hex, binary and ''.
-  const tokens = viewBox.trim().split(/\s*,\s*|\s+/)
+  const tokens = viewBox.replace(SVG_TRIM, '').split(SVG_SEPARATOR)
   const numbers = tokens.map(Number)
   const [width, height] = numbers.slice(2)
   if (
