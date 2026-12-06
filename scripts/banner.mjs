@@ -7,16 +7,17 @@
 // changing any of these:
 //
 //   cd scripts && npm install
-//   node banner.mjs ../../landing
+//   node banner.mjs <path to the landing repo>
 //
 // Text is converted to Poppins outlines because GitHub serves the SVG as an
-// image, which can't load web fonts. The fonts are downloaded on each run.
+// image, which can't load web fonts. The fonts are downloaded on each run, from a pinned google/fonts commit.
 // Needs Node 23.6+ to import the landing site's TypeScript directly.
 
-import { readFileSync, writeFileSync } from 'node:fs'
+import { writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import opentype from 'opentype.js'
+import { readLogo } from './logo.mjs'
 
 const landing = process.argv[2]
 if (!landing) {
@@ -29,7 +30,10 @@ const out = join(import.meta.dirname, '../profile/assets/wolfware-banner.svg')
 const { buildHoneycomb } = await import(
   pathToFileURL(join(root, 'src/lib/honeycomb.ts')).href
 )
-const FONT_URL = 'https://github.com/google/fonts/raw/main/ofl/poppins'
+// Pinned to a google/fonts commit so a later change upstream cannot alter the outlines.
+const FONT_URL =
+  'https://github.com/google/fonts/raw/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/poppins'
+const FONT_TIMEOUT_MS = 30_000
 
 const WIDTH = 1280
 const HEIGHT = 400
@@ -40,7 +44,9 @@ const CY = HEIGHT / 2
 const CELL = 46
 
 async function loadFont(file) {
-  const res = await fetch(`${FONT_URL}/${file}`)
+  const res = await fetch(`${FONT_URL}/${file}`, {
+    signal: AbortSignal.timeout(FONT_TIMEOUT_MS),
+  })
   if (!res.ok) throw new Error(`${file}: HTTP ${res.status}`)
   return opentype.parse(await res.arrayBuffer())
 }
@@ -63,11 +69,6 @@ const attrs = (style) =>
     )
     .join(' ')
 
-const innerSvg = (file) =>
-  readFileSync(join(root, file), 'utf8')
-    .replace(/^[\s\S]*?<svg[^>]*>/, '')
-    .replace(/<\/svg>\s*$/, '')
-
 const { tiles, points, logoWidth, logoHeight } = buildHoneycomb(CELL, CYAN)
 
 // The ripple layer also gets opacity="0" as an attribute, so renderers that
@@ -83,10 +84,12 @@ const comb = tiles
   .join('')
 
 // The logo mark sits in the empty centre cell, as in the hero.
-const mark = `<svg x="${(CX - logoWidth / 2).toFixed(2)}" y="${(CY - logoHeight / 2).toFixed(2)}" width="${logoWidth.toFixed(2)}" height="${logoHeight.toFixed(2)}" viewBox="0 0 376 429">${innerSvg('public/logo-mark.svg')}</svg>`
+const markLogo = readLogo(root, 'public/logo-mark.svg')
+const mark = `<svg x="${(CX - logoWidth / 2).toFixed(2)}" y="${(CY - logoHeight / 2).toFixed(2)}" width="${logoWidth.toFixed(2)}" height="${logoHeight.toFixed(2)}" viewBox="${markLogo.viewBox}">${markLogo.inner}</svg>`
 
 const WORDMARK_HEIGHT = 44
-const wordmark = `<svg x="64" y="52" width="${((WORDMARK_HEIGHT * 1249) / 429).toFixed(2)}" height="${WORDMARK_HEIGHT}" viewBox="0 0 1249 429">${innerSvg('public/wolfware-logo-og.svg')}</svg>`
+const wordmarkLogo = readLogo(root, 'public/wolfware-logo-og.svg')
+const wordmark = `<svg x="64" y="52" width="${((WORDMARK_HEIGHT * 1249) / 429).toFixed(2)}" height="${WORDMARK_HEIGHT}" viewBox="${wordmarkLogo.viewBox}">${wordmarkLogo.inner}</svg>`
 
 const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH}" height="${HEIGHT}" viewBox="0 0 ${WIDTH} ${HEIGHT}" role="img" aria-label="Wolfware. Software infrastructure, from the language up.">
 <style>
