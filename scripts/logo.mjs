@@ -12,8 +12,12 @@ const SVG_SEPARATOR = /[ \t\r\n]*,[ \t\r\n]*|[ \t\r\n]+/
 const ATTRIBUTE = /([^ \t\r\n=/>]+)[ \t\r\n]*=[ \t\r\n]*(?:"([^"]*)"|'([^']*)')/g
 // Comments, processing instructions and the DOCTYPE (with its internal subset)
 // can hold <svg ...> text; they are blanked out, same length, before the tag
-// is looked for, so offsets into the source stay valid.
-const NOT_MARKUP = /<!--[\s\S]*?-->|<\?[\s\S]*?\?>|<!DOCTYPE(?:[^[>]|\[[\s\S]*?\])*>/g
+// is looked for, so offsets into the source stay valid. An unclosed one runs
+// to the end of the file, as XML reads it, and is matched once rather than
+// rescanned from every later start; the subset's brackets have one way to
+// match, so an unclosed DOCTYPE cannot backtrack exponentially.
+const NOT_MARKUP =
+  /<!--[\s\S]*?(?:-->|$)|<\?[\s\S]*?(?:\?>|$)|<!DOCTYPE(?:[^[>]|\[[^\]]*(?:\]|$))*(?:>|$)/g
 const SVG_OPEN = new RegExp(
   `<svg((?:[ \\t\\r\\n]+${ATTRIBUTE.source})*)[ \\t\\r\\n]*>`,
 )

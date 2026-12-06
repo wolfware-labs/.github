@@ -126,6 +126,26 @@ test('an <svg> inside a comment, processing instruction or DOCTYPE is not the lo
   }
 })
 
+test('an unclosed comment, processing instruction or DOCTYPE runs to the end of the file', () => {
+  for (const prolog of [
+    '<!-- was ',
+    '<?note ',
+    '<!DOCTYPE svg [ <!ENTITY a "x"> ',
+  ]) {
+    withLogo(`${prolog}<svg viewBox="0 0 5 6"><g/></svg>`, (dir) => {
+      assert.throws(() => readLogo(dir, 'public/a.svg'), /no viewBox/, prolog)
+    })
+  }
+})
+
+test('an unclosed DOCTYPE full of brackets is refused at once', () => {
+  withLogo(`<!DOCTYPE ${'[]'.repeat(28)}`, (dir) => {
+    const start = performance.now()
+    assert.throws(() => readLogo(dir, 'public/a.svg'), /no viewBox/)
+    assert.ok(performance.now() - start < 1000, 'took a second or more')
+  })
+})
+
 test('an attribute that only ends in viewBox is not the viewBox', () => {
   withLogo('<svg data-viewBox="0 0 1 1" viewBox="0 0 5 6"><g/></svg>', (dir) => {
     assert.equal(readLogo(dir, 'public/a.svg').viewBox, '0 0 5 6')
