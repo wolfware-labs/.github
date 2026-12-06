@@ -1,7 +1,7 @@
 # Security policy
 
-This policy covers every public Wolfware Labs repository that has no `SECURITY.md` of its own. A
-repository's own policy, where there is one, takes precedence.
+This policy covers every Wolfware Labs repository that has no `SECURITY.md` of its own. A repository's
+own policy, where there is one, takes precedence.
 
 ## Reporting a vulnerability
 
