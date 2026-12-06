@@ -48,7 +48,7 @@ profile README is rendered on the organization page rather than in this reposito
 
 ## Adding default community health files
 
-GitHub falls back to files in this repository for any org repo that doesn't define its own. Drop
+GitHub falls back to files in this repository for any public org repo that doesn't define its own. Drop
 them at the repository root to apply org-wide:
 
 `CODE_OF_CONDUCT.md` · `CONTRIBUTING.md` · `SECURITY.md` · `SUPPORT.md` · `FUNDING.yml` ·

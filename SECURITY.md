@@ -1,7 +1,7 @@
 # Security policy
 
-This policy covers every Wolfware Labs repository that has no `SECURITY.md` of its own. A repository's
-own policy, where there is one, takes precedence.
+This policy covers every public Wolfware Labs repository that has no `SECURITY.md` of its own. A
+repository's own policy, where there is one, takes precedence.
 
 ## Reporting a vulnerability
 
@@ -11,7 +11,7 @@ Report it privately, in either of these ways:
 
 - Email security@wolfware.dev.
 - If the repository's **Security** tab offers **Report a vulnerability**, use it to open a private
-  advisory draft that only the maintainers can see.
+  report that only you and the maintainers can see.
 
 A useful report names the repository and the commit, release or version you tested, the steps that
 reproduce the problem, and the impact you expect.
