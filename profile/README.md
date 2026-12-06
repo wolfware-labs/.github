@@ -2,7 +2,7 @@
 
 <img alt="Wolfware. Software infrastructure, from the language up." src="https://raw.githubusercontent.com/wolfware-labs/.github/main/profile/assets/wolfware-banner.svg" width="100%">
 
-**We build the developer tools we kept wishing existed, in Rust and mostly in the open. They run on our servers or yours.**
+**We build the developer tools we kept wishing existed, in Rust and open source at heart. They run on our servers or yours.**
 
 [Website](https://wolfware.dev) · [Blog](https://wolfware.dev/blog) · [Company](https://wolfware.dev/company) · [Wolfware Business](https://business.wolfware.dev) · [LinkedIn](https://www.linkedin.com/company/wolfware-tech)
 
