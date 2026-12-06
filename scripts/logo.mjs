@@ -21,7 +21,7 @@ const ATTRIBUTE = /([^ \t\r\n=/>]+)[ \t\r\n]*=[ \t\r\n]*(?:"([^"]*)"|'([^']*)')/
 const NOT_MARKUP =
   /<!--[\s\S]*?(?:-->|$)|<\?[\s\S]*?(?:\?>|$)|<!DOCTYPE(?:[^[>"']|"[^"]*(?:"|$)|'[^']*(?:'|$))*(?:>|(\[)|$)/g
 const SVG_OPEN = new RegExp(
-  `<svg((?:[ \\t\\r\\n]+${ATTRIBUTE.source})*)[ \\t\\r\\n]*(/?)>`,
+  `<svg((?:[ \\t\\r\\n]+${ATTRIBUTE.source})*)[ \\t\\r\\n]*(?<selfClosing>/?)>`,
 )
 
 // Reads a logo SVG from the landing checkout and returns its own viewBox, the
@@ -29,16 +29,13 @@ const SVG_OPEN = new RegExp(
 // element, so the banner can nest it at any size in its own coordinates.
 export function readLogo(root, file) {
   const source = readFileSync(join(root, file), 'utf8')
-  const open = source
-    .replace(NOT_MARKUP, (text, subset) => {
-      if (subset) {
-        throw new Error(`${file}: internal DOCTYPE subset not supported`)
-      }
-      return ' '.repeat(text.length)
-    })
-    .match(SVG_OPEN)
-  // A self-closing <svg/> holds no artwork to put in the banner.
-  if (open?.at(-1)) throw new Error(`${file}: the <svg> element is empty`)
+  const markup = source.replace(NOT_MARKUP, (text, subset) => {
+    if (subset) {
+      throw new Error(`${file}: internal DOCTYPE subset not supported`)
+    }
+    return ' '.repeat(text.length)
+  })
+  const open = markup.match(SVG_OPEN)
   const attribute = [...(open?.[1].matchAll(ATTRIBUTE) ?? [])].find(
     ([, name]) => name === 'viewBox',
   )
@@ -60,8 +57,13 @@ export function readLogo(root, file) {
       `${file}: viewBox "${viewBox}" is not four finite numbers with a positive size`,
     )
   }
-  const inner = source
-    .slice(open.index + open[0].length)
-    .replace(/<\/svg>\s*$/, '')
+  const content = (text) =>
+    text.slice(open.index + open[0].length).replace(/<\/svg>\s*$/, '')
+  // A self-closing <svg/>, or one holding only blanks and comments (already
+  // blanked in markup), has no artwork and would leave a hole in the banner.
+  if (open.groups.selfClosing || !content(markup).trim()) {
+    throw new Error(`${file}: the <svg> element is empty`)
+  }
+  const inner = content(source)
   return { viewBox, width, height, inner }
 }

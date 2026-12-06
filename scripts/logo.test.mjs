@@ -189,6 +189,18 @@ test('a self-closing <svg/> is refused as an empty logo, not as a missing viewBo
   }
 })
 
+test('an <svg> with nothing but blanks or comments inside is refused as empty', () => {
+  for (const body of ['', ' \n ', '<!-- nothing -->']) {
+    withLogo(`<svg viewBox="0 0 5 6">${body}</svg>`, (dir) => {
+      assert.throws(
+        () => readLogo(dir, 'public/a.svg'),
+        /public\/a\.svg: the <svg> element is empty/,
+        body,
+      )
+    })
+  }
+})
+
 test('a logo without a viewBox is an error naming the file', () => {
   withLogo('<svg xmlns="x"><g/></svg>', (dir) => {
     assert.throws(() => readLogo(dir, 'public/a.svg'), /public\/a\.svg.*viewBox/)
