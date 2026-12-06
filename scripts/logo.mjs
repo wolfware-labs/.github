@@ -20,7 +20,9 @@ const ATTRIBUTE = /([^ \t\r\n=/>]+)[ \t\r\n]*=[ \t\r\n]*(?:"([^"]*)"|'([^']*)')/
 // and logo exports never carry one.
 const NOT_MARKUP =
   /<!--[\s\S]*?(?:-->|$)|<\?[\s\S]*?(?:\?>|$)|<!DOCTYPE(?:[^[>"']|"[^"]*(?:"|$)|'[^']*(?:'|$))*(?:>|(\[)|$)/g
-// An end tag may have whitespace before its >, as XML allows.
+// An end tag may have whitespace before its >, as XML allows. Attribute values
+// are not skipped: a well-formed file cannot hold a raw < in one (XML 1.0
+// section 3.1, AttValue), and the reader expects well-formed logo exports.
 const SVG_CLOSE = /<\/svg[ \t\r\n]*>/g
 const SVG_OPEN = new RegExp(
   `<svg((?:[ \\t\\r\\n]+${ATTRIBUTE.source})*)[ \\t\\r\\n]*(?<selfClosing>/?)>`,
