@@ -20,6 +20,8 @@ const ATTRIBUTE = /([^ \t\r\n=/>]+)[ \t\r\n]*=[ \t\r\n]*(?:"([^"]*)"|'([^']*)')/
 // and logo exports never carry one.
 const NOT_MARKUP =
   /<!--[\s\S]*?(?:-->|$)|<\?[\s\S]*?(?:\?>|$)|<!DOCTYPE(?:[^[>"']|"[^"]*(?:"|$)|'[^']*(?:'|$))*(?:>|(\[)|$)/g
+// An end tag may have whitespace before its >, as XML allows.
+const SVG_CLOSE = /<\/svg[ \t\r\n]*>/g
 const SVG_OPEN = new RegExp(
   `<svg((?:[ \\t\\r\\n]+${ATTRIBUTE.source})*)[ \\t\\r\\n]*(?<selfClosing>/?)>`,
 )
@@ -64,7 +66,7 @@ export function readLogo(root, file) {
   // The root ends at the last </svg> in markup, where comments and processing
   // instructions after it, and any </svg> text inside them, are blanked.
   const start = open.index + open[0].length
-  const end = markup.lastIndexOf('</svg>')
+  const end = [...markup.matchAll(SVG_CLOSE)].at(-1)?.index ?? -1
   if (end < start) throw new Error(`${file}: no </svg> closing the <svg> element`)
   if (!markup.slice(start, end).trim()) throw empty
   const inner = source.slice(start, end)

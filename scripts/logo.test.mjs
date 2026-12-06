@@ -209,6 +209,14 @@ test('a comment or processing instruction after </svg> stays out of the inner ma
   }
 })
 
+test('a closing </svg > with whitespace ends the root, not a nested <svg>', () => {
+  for (const close of ['</svg >', '</svg\n>']) {
+    withLogo(`<svg viewBox="0 0 5 6"><svg><g/></svg><g/>${close}`, (dir) => {
+      assert.equal(readLogo(dir, 'public/a.svg').inner, '<svg><g/></svg><g/>', close)
+    })
+  }
+})
+
 test('an <svg> that is never closed is an error naming the file', () => {
   for (const source of [
     '<svg viewBox="0 0 5 6"><g/>',
