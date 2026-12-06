@@ -7,7 +7,8 @@ This repository is not a product. It holds the files GitHub reads at the organiz
 | Path | Purpose |
 | --- | --- |
 | [`profile/README.md`](profile/README.md) | The company introduction rendered on [github.com/wolfware-labs](https://github.com/wolfware-labs) |
-| `profile/assets/` | Logo variants used by the profile README (light and dark theme) |
+| `profile/assets/` | The profile banner, and the light and dark wordmark SVGs (kept for reuse) |
+| [`scripts/`](scripts/) | `banner.mjs`, which builds the banner, and its tests (`npm test`) |
 
 ## Editing the org profile
 
@@ -39,7 +40,7 @@ headline and tagline are written in `banner.mjs` itself, so edit them there to m
 
 ```sh
 cd scripts && npm install
-node banner.mjs ../../landing
+node banner.mjs <path to the landing repo>
 ```
 
 All assets are referenced by absolute `raw.githubusercontent.com` URLs rather than relative paths, because the
