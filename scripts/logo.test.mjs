@@ -240,6 +240,7 @@ test('markup text inside a CDATA section is not read as markup', () => {
   for (const source of [
     '<svg viewBox="0 0 5 6"><style><![CDATA[content:"</svg>"]]></style><g/>',
     '<svg viewBox="0 0 5 6"><g/><![CDATA[ </svg>',
+    '<svg viewBox="0 0 5 6"><style><![CDATA[ g[id]>path{} </svg> ]]></style><g/>',
   ]) {
     withLogo(source, (dir) => {
       assert.throws(
