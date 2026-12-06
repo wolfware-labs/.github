@@ -36,8 +36,18 @@ test('a viewBox separated by commas gives the same size', () => {
   })
 })
 
-test('a viewBox without a positive size is an error naming the file', () => {
-  for (const viewBox of ['0 0 0 10', '0 0 10', '0 0 a 10', '0 0 10 10 10']) {
+test('a viewBox without four finite numbers and a positive size is an error naming the file', () => {
+  for (const viewBox of [
+    '0 0 0 10',
+    '0 0 10 0',
+    '0 0 10 -5',
+    '0 0 10',
+    '0 0 a 10',
+    '0 0 10 10 10',
+    '0 0 Infinity 10',
+    '0 0 1e400 10',
+    'a b 10 10',
+  ]) {
     withLogo(`<svg viewBox="${viewBox}"><g/></svg>`, (dir) => {
       assert.throws(
         () => readLogo(dir, 'public/a.svg'),
@@ -50,6 +60,12 @@ test('a viewBox without a positive size is an error naming the file', () => {
 
 test('a viewBox that is not the first attribute is found', () => {
   withLogo('<svg xmlns="x" viewBox="0 0 5 6"><g/></svg>', (dir) => {
+    assert.equal(readLogo(dir, 'public/a.svg').viewBox, '0 0 5 6')
+  })
+})
+
+test('an attribute that only ends in viewBox is not the viewBox', () => {
+  withLogo('<svg data-viewBox="0 0 1 1" viewBox="0 0 5 6"><g/></svg>', (dir) => {
     assert.equal(readLogo(dir, 'public/a.svg').viewBox, '0 0 5 6')
   })
 })

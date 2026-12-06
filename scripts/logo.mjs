@@ -11,7 +11,12 @@ export function readLogo(root, file) {
   if (!viewBox) throw new Error(`${file}: no viewBox on the <svg> element`)
   const numbers = viewBox.trim().split(/[\s,]+/).map(Number)
   const [width, height] = numbers.slice(2)
-  if (numbers.length !== 4 || !(width > 0) || !(height > 0)) {
+  if (
+    numbers.length !== 4 ||
+    !numbers.every(Number.isFinite) ||
+    !(width > 0) ||
+    !(height > 0)
+  ) {
     throw new Error(`${file}: viewBox "${viewBox}" has no positive size`)
   }
   const inner = source
