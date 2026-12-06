@@ -16,15 +16,36 @@ function withLogo(source, run) {
   }
 }
 
-test('returns the logo own viewBox and its inner markup', () => {
+test("returns the logo's own viewBox, its size and its inner markup", () => {
   const source =
     '<?xml version="1.0"?><!DOCTYPE svg><svg width="100%" viewBox="0 0 12 34" xmlns="x"><path d="M0"/></svg>\n'
   withLogo(source, (dir) => {
     assert.deepEqual(readLogo(dir, 'public/a.svg'), {
       viewBox: '0 0 12 34',
+      width: 12,
+      height: 34,
       inner: '<path d="M0"/>',
     })
   })
+})
+
+test('a viewBox separated by commas gives the same size', () => {
+  withLogo('<svg viewBox="0,0,1249,429"><g/></svg>', (dir) => {
+    const { width, height } = readLogo(dir, 'public/a.svg')
+    assert.deepEqual([width, height], [1249, 429])
+  })
+})
+
+test('a viewBox without a positive size is an error naming the file', () => {
+  for (const viewBox of ['0 0 0 10', '0 0 10', '0 0 a 10', '0 0 10 10 10']) {
+    withLogo(`<svg viewBox="${viewBox}"><g/></svg>`, (dir) => {
+      assert.throws(
+        () => readLogo(dir, 'public/a.svg'),
+        /public\/a\.svg.*viewBox/,
+        viewBox,
+      )
+    })
+  }
 })
 
 test('a viewBox that is not the first attribute is found', () => {

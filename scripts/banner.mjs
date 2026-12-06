@@ -10,7 +10,8 @@
 //   node banner.mjs <path to the landing repo>
 //
 // Text is converted to Poppins outlines because GitHub serves the SVG as an
-// image, which can't load web fonts. The fonts are downloaded on each run, from a pinned google/fonts commit.
+// image, which can't load web fonts. The fonts are downloaded on each run,
+// from a pinned google/fonts commit.
 // Needs Node 23.6+ to import the landing site's TypeScript directly.
 
 import { writeFileSync } from 'node:fs'
@@ -30,9 +31,12 @@ const out = join(import.meta.dirname, '../profile/assets/wolfware-banner.svg')
 const { buildHoneycomb } = await import(
   pathToFileURL(join(root, 'src/lib/honeycomb.ts')).href
 )
-// Pinned to a google/fonts commit so a later change upstream cannot alter the outlines.
+// Pinned to a google/fonts commit so a later change upstream cannot alter
+// the outlines.
 const FONT_URL =
   'https://github.com/google/fonts/raw/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/poppins'
+// Per font file. Each is about 160 KiB, so this only ends a stalled
+// download; it is not a speed limit.
 const FONT_TIMEOUT_MS = 30_000
 
 const WIDTH = 1280
@@ -89,7 +93,7 @@ const mark = `<svg x="${(CX - logoWidth / 2).toFixed(2)}" y="${(CY - logoHeight 
 
 const WORDMARK_HEIGHT = 44
 const wordmarkLogo = readLogo(root, 'public/wolfware-logo-og.svg')
-const wordmark = `<svg x="64" y="52" width="${((WORDMARK_HEIGHT * 1249) / 429).toFixed(2)}" height="${WORDMARK_HEIGHT}" viewBox="${wordmarkLogo.viewBox}">${wordmarkLogo.inner}</svg>`
+const wordmark = `<svg x="64" y="52" width="${((WORDMARK_HEIGHT * wordmarkLogo.width) / wordmarkLogo.height).toFixed(2)}" height="${WORDMARK_HEIGHT}" viewBox="${wordmarkLogo.viewBox}">${wordmarkLogo.inner}</svg>`
 
 const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH}" height="${HEIGHT}" viewBox="0 0 ${WIDTH} ${HEIGHT}" role="img" aria-label="Wolfware. Software infrastructure, from the language up.">
 <style>
