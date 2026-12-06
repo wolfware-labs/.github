@@ -119,6 +119,7 @@ test('an <svg> inside a comment, processing instruction or DOCTYPE is not the lo
     '<?note <svg viewBox="0 0 1 1"> ?>',
     `<!DOCTYPE svg SYSTEM "a>b<svg viewBox='0 0 1 1'>">`,
     `<!DOCTYPE svg PUBLIC '-//a' 'b > c'>`,
+    `<!DOCTYPE svg SYSTEM 'x"<svg viewBox="0 0 1 1">'>`,
   ]) {
     withLogo(`${prolog}<svg viewBox="0 0 5 6"><g/></svg>`, (dir) => {
       const { viewBox, inner } = readLogo(dir, 'public/a.svg')
@@ -148,6 +149,7 @@ test('an unclosed comment, processing instruction or DOCTYPE runs to the end of 
     '<!-- was ',
     '<?note ',
     '<!DOCTYPE svg SYSTEM "a ',
+    "<!DOCTYPE svg SYSTEM 'a ",
   ]) {
     withLogo(`${prolog}<svg viewBox="0 0 5 6"><g/></svg>`, (dir) => {
       assert.throws(() => readLogo(dir, 'public/a.svg'), /no viewBox/, prolog)
