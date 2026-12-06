@@ -10,6 +10,10 @@ const SVG_SEPARATOR = /[ \t\r\n]*,[ \t\r\n]*|[ \t\r\n]+/
 // style. The <svg> tag is matched attribute by attribute, so a > inside a
 // quoted value does not end it.
 const ATTRIBUTE = /([^ \t\r\n=/>]+)[ \t\r\n]*=[ \t\r\n]*(?:"([^"]*)"|'([^']*)')/g
+// Comments, processing instructions and the DOCTYPE (with its internal subset)
+// can hold <svg ...> text; they are blanked out, same length, before the tag
+// is looked for, so offsets into the source stay valid.
+const NOT_MARKUP = /<!--[\s\S]*?-->|<\?[\s\S]*?\?>|<!DOCTYPE(?:[^[>]|\[[\s\S]*?\])*>/g
 const SVG_OPEN = new RegExp(
   `<svg((?:[ \\t\\r\\n]+${ATTRIBUTE.source})*)[ \\t\\r\\n]*>`,
 )
@@ -19,7 +23,9 @@ const SVG_OPEN = new RegExp(
 // element, so the banner can nest it at any size in its own coordinates.
 export function readLogo(root, file) {
   const source = readFileSync(join(root, file), 'utf8')
-  const open = source.match(SVG_OPEN)
+  const open = source
+    .replace(NOT_MARKUP, (text) => ' '.repeat(text.length))
+    .match(SVG_OPEN)
   const attribute = [...(open?.[1].matchAll(ATTRIBUTE) ?? [])].find(
     ([, name]) => name === 'viewBox',
   )

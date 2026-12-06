@@ -101,10 +101,29 @@ test('a viewBox in either quote style, with spaces around =, is read', () => {
 })
 
 test('a > inside an attribute value does not end the <svg> tag', () => {
-  withLogo('<svg aria-label="a > b" viewBox="0 0 5 6"><g/></svg>', (dir) => {
-    const { viewBox, inner } = readLogo(dir, 'public/a.svg')
-    assert.deepEqual([viewBox, inner], ['0 0 5 6', '<g/>'])
-  })
+  for (const source of [
+    '<svg aria-label="a > b" viewBox="0 0 5 6"><g/></svg>',
+    "<svg viewBox='0 0 5 6' aria-label='a > b'><g/></svg>",
+    '<svg viewBox="0 0 5 6"\n><g/></svg>',
+  ]) {
+    withLogo(source, (dir) => {
+      const { viewBox, inner } = readLogo(dir, 'public/a.svg')
+      assert.deepEqual([viewBox, inner], ['0 0 5 6', '<g/>'], source)
+    })
+  }
+})
+
+test('an <svg> inside a comment, processing instruction or DOCTYPE is not the logo', () => {
+  for (const prolog of [
+    '<!-- was <svg viewBox="0 0 1 1"> -->',
+    '<?note <svg viewBox="0 0 1 1"> ?>',
+    '<!DOCTYPE svg [ <!ENTITY a "<svg viewBox=\'0 0 1 1\'>"> ]>',
+  ]) {
+    withLogo(`${prolog}<svg viewBox="0 0 5 6"><g/></svg>`, (dir) => {
+      const { viewBox, inner } = readLogo(dir, 'public/a.svg')
+      assert.deepEqual([viewBox, inner], ['0 0 5 6', '<g/>'], prolog)
+    })
+  }
 })
 
 test('an attribute that only ends in viewBox is not the viewBox', () => {
