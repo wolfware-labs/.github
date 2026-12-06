@@ -177,6 +177,18 @@ test('an attribute that only ends in viewBox is not the viewBox', () => {
   })
 })
 
+test('a self-closing <svg/> is refused as an empty logo, not as a missing viewBox', () => {
+  for (const source of ['<svg viewBox="0 0 5 6"/>', "<svg viewBox='0 0 5 6' />"]) {
+    withLogo(source, (dir) => {
+      assert.throws(
+        () => readLogo(dir, 'public/a.svg'),
+        /public\/a\.svg: the <svg> element is empty/,
+        source,
+      )
+    })
+  }
+})
+
 test('a logo without a viewBox is an error naming the file', () => {
   withLogo('<svg xmlns="x"><g/></svg>', (dir) => {
     assert.throws(() => readLogo(dir, 'public/a.svg'), /public\/a\.svg.*viewBox/)

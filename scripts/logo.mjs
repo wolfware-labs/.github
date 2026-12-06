@@ -21,7 +21,7 @@ const ATTRIBUTE = /([^ \t\r\n=/>]+)[ \t\r\n]*=[ \t\r\n]*(?:"([^"]*)"|'([^']*)')/
 const NOT_MARKUP =
   /<!--[\s\S]*?(?:-->|$)|<\?[\s\S]*?(?:\?>|$)|<!DOCTYPE(?:[^[>"']|"[^"]*(?:"|$)|'[^']*(?:'|$))*(?:>|(\[)|$)/g
 const SVG_OPEN = new RegExp(
-  `<svg((?:[ \\t\\r\\n]+${ATTRIBUTE.source})*)[ \\t\\r\\n]*>`,
+  `<svg((?:[ \\t\\r\\n]+${ATTRIBUTE.source})*)[ \\t\\r\\n]*(/?)>`,
 )
 
 // Reads a logo SVG from the landing checkout and returns its own viewBox, the
@@ -37,6 +37,8 @@ export function readLogo(root, file) {
       return ' '.repeat(text.length)
     })
     .match(SVG_OPEN)
+  // A self-closing <svg/> holds no artwork to put in the banner.
+  if (open?.at(-1)) throw new Error(`${file}: the <svg> element is empty`)
   const attribute = [...(open?.[1].matchAll(ATTRIBUTE) ?? [])].find(
     ([, name]) => name === 'viewBox',
   )
