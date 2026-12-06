@@ -55,6 +55,8 @@ test('a viewBox without four finite numbers and a positive size is an error nami
     '0\u00a00 10 10',
     '\ufeff0 0 10 10',
     '0 0 10\u202810',
+    '0\u00a0,0,10,10',
+    '0,\u00a00,10,10',
   ]) {
     withLogo(`<svg viewBox="${viewBox}"><g/></svg>`, (dir) => {
       assert.throws(
