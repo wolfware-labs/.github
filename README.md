@@ -34,7 +34,8 @@ the same without any fonts installed. The banner is dark in both GitHub themes, 
 variant.
 
 Rebuild it with [`scripts/banner.mjs`](scripts/banner.mjs) after changing the honeycomb, the logo or
-the tagline. It reads them from a local checkout of the landing site:
+the tagline. It reads the honeycomb and the logos from a local checkout of the landing site; the
+headline and tagline are written in `banner.mjs` itself, so edit them there to match the site first:
 
 ```sh
 cd scripts && npm install

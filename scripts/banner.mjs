@@ -2,8 +2,9 @@
 // Builds profile/assets/wolfware-banner.svg, the header of the org profile.
 //
 // The honeycomb, logo mark and wordmark come from the landing site repo, so
-// the banner matches the wolfware.dev hero. Rerun it after changing any of
-// them or the tagline:
+// the banner matches the wolfware.dev hero. The headline and tagline are
+// written below in text(); edit them there to match the site. Rerun it after
+// changing any of these:
 //
 //   cd scripts && npm install
 //   node banner.mjs ../../landing
