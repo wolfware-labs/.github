@@ -39,7 +39,7 @@ the tagline. It reads the honeycomb and the logos from a local checkout of the l
 headline and tagline are written in `banner.mjs` itself, so edit them there to match the site first:
 
 ```sh
-cd scripts && npm install
+cd scripts && npm ci
 node banner.mjs <path to the landing repo>
 ```
 

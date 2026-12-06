@@ -6,13 +6,14 @@
 // written below in text(); edit them there to match the site. Rerun it after
 // changing any of these:
 //
-//   cd scripts && npm install
+//   cd scripts && npm ci
 //   node banner.mjs <path to the landing repo>
 //
 // Text is converted to Poppins outlines because GitHub serves the SVG as an
 // image, which can't load web fonts. The fonts are downloaded on each run,
 // from a pinned google/fonts commit.
-// Needs Node 23.6+ to import the landing site's TypeScript directly.
+// Needs Node 22.18+ or 23.6+, which strip types by default, to import the
+// landing site's TypeScript directly.
 
 import { writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
