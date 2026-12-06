@@ -7,7 +7,8 @@ This repository is not a product. It holds the files GitHub reads at the organiz
 | Path | Purpose |
 | --- | --- |
 | [`profile/README.md`](profile/README.md) | The company introduction rendered on [github.com/wolfware-labs](https://github.com/wolfware-labs) |
-| `profile/assets/` | Logo variants used by the profile README (light and dark theme) |
+| `profile/assets/` | The profile banner, and the light and dark wordmark SVGs (kept for reuse) |
+| [`scripts/`](scripts/) | `banner.mjs`, which builds the banner, and its tests (`npm test`) |
 
 ## Editing the org profile
 
@@ -34,11 +35,12 @@ the same without any fonts installed. The banner is dark in both GitHub themes, 
 variant.
 
 Rebuild it with [`scripts/banner.mjs`](scripts/banner.mjs) after changing the honeycomb, the logo or
-the tagline. It reads them from a local checkout of the landing site:
+the tagline. It reads the honeycomb and the logos from a local checkout of the landing site; the
+headline and tagline are written in `banner.mjs` itself, so edit them there to match the site first:
 
 ```sh
-cd scripts && npm install
-node banner.mjs ../../landing
+cd scripts && npm ci
+node banner.mjs <path to the landing repo>
 ```
 
 All assets are referenced by absolute `raw.githubusercontent.com` URLs rather than relative paths, because the
