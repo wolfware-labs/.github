@@ -66,7 +66,10 @@ export function readLogo(root, file) {
   const empty = new Error(`${file}: the <svg> element is empty`)
   if (open.groups.selfClosing) throw empty
   // The root ends at the last </svg> in markup, where comments and processing
-  // instructions after it, and any </svg> text inside them, are blanked.
+  // instructions after it, and any </svg> text inside them, are blanked. In a
+  // well-formed file the root's end tag is the last one, so nesting is not
+  // counted; a root that is never closed is not well-formed (XML 1.0 section
+  // 2.1) and is out of scope, like a raw < in an attribute value.
   const start = open.index + open[0].length
   const end = [...markup.matchAll(SVG_CLOSE)].at(-1)?.index ?? -1
   if (end < start) throw new Error(`${file}: no </svg> closing the <svg> element`)
