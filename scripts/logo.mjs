@@ -57,13 +57,16 @@ export function readLogo(root, file) {
       `${file}: viewBox "${viewBox}" is not four finite numbers with a positive size`,
     )
   }
-  const content = (text) =>
-    text.slice(open.index + open[0].length).replace(/<\/svg>\s*$/, '')
   // A self-closing <svg/>, or one holding only blanks and comments (already
   // blanked in markup), has no artwork and would leave a hole in the banner.
-  if (open.groups.selfClosing || !content(markup).trim()) {
-    throw new Error(`${file}: the <svg> element is empty`)
-  }
-  const inner = content(source)
+  const empty = new Error(`${file}: the <svg> element is empty`)
+  if (open.groups.selfClosing) throw empty
+  // The root ends at the last </svg> in markup, where comments and processing
+  // instructions after it, and any </svg> text inside them, are blanked.
+  const start = open.index + open[0].length
+  const end = markup.lastIndexOf('</svg>')
+  if (end < start) throw new Error(`${file}: no </svg> closing the <svg> element`)
+  if (!markup.slice(start, end).trim()) throw empty
+  const inner = source.slice(start, end)
   return { viewBox, width, height, inner }
 }

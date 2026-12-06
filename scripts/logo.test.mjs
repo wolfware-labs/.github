@@ -201,6 +201,29 @@ test('an <svg> with nothing but blanks or comments inside is refused as empty', 
   }
 })
 
+test('a comment or processing instruction after </svg> stays out of the inner markup', () => {
+  for (const tail of ['\n<!-- exported by tool -->\n', '<?pi x?>', '<!-- </svg> -->']) {
+    withLogo(`<svg viewBox="0 0 5 6"><g/></svg>${tail}`, (dir) => {
+      assert.equal(readLogo(dir, 'public/a.svg').inner, '<g/>', tail)
+    })
+  }
+})
+
+test('an <svg> that is never closed is an error naming the file', () => {
+  for (const source of [
+    '<svg viewBox="0 0 5 6"><g/>',
+    '<svg aria-label="</svg>" viewBox="0 0 5 6"><g/>',
+  ]) {
+    withLogo(source, (dir) => {
+      assert.throws(
+        () => readLogo(dir, 'public/a.svg'),
+        /public\/a\.svg: no <\/svg>/,
+        source,
+      )
+    })
+  }
+})
+
 test('a logo without a viewBox is an error naming the file', () => {
   withLogo('<svg xmlns="x"><g/></svg>', (dir) => {
     assert.throws(() => readLogo(dir, 'public/a.svg'), /public\/a\.svg.*viewBox/)
