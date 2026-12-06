@@ -17,7 +17,9 @@ export function readLogo(root, file) {
     !(width > 0) ||
     !(height > 0)
   ) {
-    throw new Error(`${file}: viewBox "${viewBox}" has no positive size`)
+    throw new Error(
+      `${file}: viewBox "${viewBox}" is not four finite numbers with a positive size`,
+    )
   }
   const inner = source
     .slice(open.index + open[0].length)
