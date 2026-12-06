@@ -10,14 +10,16 @@ const SVG_SEPARATOR = /[ \t\r\n]*,[ \t\r\n]*|[ \t\r\n]+/
 // style. The <svg> tag is matched attribute by attribute, so a > inside a
 // quoted value does not end it.
 const ATTRIBUTE = /([^ \t\r\n=/>]+)[ \t\r\n]*=[ \t\r\n]*(?:"([^"]*)"|'([^']*)')/g
-// Comments, processing instructions and the DOCTYPE (with its internal subset)
-// can hold <svg ...> text; they are blanked out, same length, before the tag
-// is looked for, so offsets into the source stay valid. An unclosed one runs
-// to the end of the file, as XML reads it, and is matched once rather than
-// rescanned from every later start; the subset's brackets have one way to
-// match, so an unclosed DOCTYPE cannot backtrack exponentially.
+// Comments, processing instructions and the DOCTYPE can hold <svg ...> text;
+// they are blanked out, same length, before the tag is looked for, so offsets
+// into the source stay valid. An unclosed one runs to the end of the file, as
+// XML reads it, and is matched once rather than rescanned from every later
+// start. A DOCTYPE is read only in its plain form, quoted literals included;
+// one that opens an internal subset ends at its [ and is refused, since a
+// subset's own comments and literals can hold ] and > and logo exports never
+// carry one.
 const NOT_MARKUP =
-  /<!--[\s\S]*?(?:-->|$)|<\?[\s\S]*?(?:\?>|$)|<!DOCTYPE(?:[^[>]|\[[^\]]*(?:\]|$))*(?:>|$)/g
+  /<!--[\s\S]*?(?:-->|$)|<\?[\s\S]*?(?:\?>|$)|<!DOCTYPE(?:[^[>"']|"[^"]*(?:"|$)|'[^']*(?:'|$))*(?:[>[]|$)/g
 const SVG_OPEN = new RegExp(
   `<svg((?:[ \\t\\r\\n]+${ATTRIBUTE.source})*)[ \\t\\r\\n]*>`,
 )
@@ -28,7 +30,12 @@ const SVG_OPEN = new RegExp(
 export function readLogo(root, file) {
   const source = readFileSync(join(root, file), 'utf8')
   const open = source
-    .replace(NOT_MARKUP, (text) => ' '.repeat(text.length))
+    .replace(NOT_MARKUP, (text) => {
+      if (text.startsWith('<!DOCTYPE') && text.endsWith('[')) {
+        throw new Error(`${file}: internal DOCTYPE subset not supported`)
+      }
+      return ' '.repeat(text.length)
+    })
     .match(SVG_OPEN)
   const attribute = [...(open?.[1].matchAll(ATTRIBUTE) ?? [])].find(
     ([, name]) => name === 'viewBox',

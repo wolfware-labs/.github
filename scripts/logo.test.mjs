@@ -117,7 +117,8 @@ test('an <svg> inside a comment, processing instruction or DOCTYPE is not the lo
   for (const prolog of [
     '<!-- was <svg viewBox="0 0 1 1"> -->',
     '<?note <svg viewBox="0 0 1 1"> ?>',
-    '<!DOCTYPE svg [ <!ENTITY a "<svg viewBox=\'0 0 1 1\'>"> ]>',
+    `<!DOCTYPE svg SYSTEM "a>b<svg viewBox='0 0 1 1'>">`,
+    `<!DOCTYPE svg PUBLIC '-//a' 'b > c'>`,
   ]) {
     withLogo(`${prolog}<svg viewBox="0 0 5 6"><g/></svg>`, (dir) => {
       const { viewBox, inner } = readLogo(dir, 'public/a.svg')
@@ -126,20 +127,32 @@ test('an <svg> inside a comment, processing instruction or DOCTYPE is not the lo
   }
 })
 
-test('an unclosed comment, processing instruction or DOCTYPE runs to the end of the file', () => {
+test('a DOCTYPE with an internal subset is an error naming the file', () => {
   for (const prolog of [
-    '<!-- was ',
-    '<?note ',
-    '<!DOCTYPE svg [ <!ENTITY a "x"> ',
+    '<!DOCTYPE svg [ <!ENTITY a "x"> ]>',
+    `<!DOCTYPE svg [ <!ENTITY a "]"> <!ENTITY b "<svg viewBox='0 0 1 1'>"> ]>`,
+    `<!DOCTYPE svg [ <!-- ] --> <!ENTITY b "<svg viewBox='0 0 1 1'>"> ]>`,
   ]) {
+    withLogo(`${prolog}<svg viewBox="0 0 5 6"><g/></svg>`, (dir) => {
+      assert.throws(
+        () => readLogo(dir, 'public/a.svg'),
+        /public\/a\.svg.*internal DOCTYPE subset/,
+        prolog,
+      )
+    })
+  }
+})
+
+test('an unclosed comment, processing instruction or DOCTYPE runs to the end of the file', () => {
+  for (const prolog of ['<!-- was ', '<?note ', '<!DOCTYPE svg SYSTEM "a ']) {
     withLogo(`${prolog}<svg viewBox="0 0 5 6"><g/></svg>`, (dir) => {
       assert.throws(() => readLogo(dir, 'public/a.svg'), /no viewBox/, prolog)
     })
   }
 })
 
-test('an unclosed DOCTYPE full of brackets is refused at once', () => {
-  withLogo(`<!DOCTYPE ${'[]'.repeat(28)}`, (dir) => {
+test('an unclosed DOCTYPE full of quoted literals is refused at once', () => {
+  withLogo(`<!DOCTYPE ${'"a" \'b\' '.repeat(50000)}`, (dir) => {
     const start = performance.now()
     assert.throws(() => readLogo(dir, 'public/a.svg'), /no viewBox/)
     assert.ok(performance.now() - start < 1000, 'took a second or more')
