@@ -144,11 +144,21 @@ test('a DOCTYPE with an internal subset is an error naming the file', () => {
 })
 
 test('an unclosed comment, processing instruction or DOCTYPE runs to the end of the file', () => {
-  for (const prolog of ['<!-- was ', '<?note ', '<!DOCTYPE svg SYSTEM "a ']) {
+  for (const prolog of [
+    '<!-- was ',
+    '<?note ',
+    '<!DOCTYPE svg SYSTEM "a ',
+  ]) {
     withLogo(`${prolog}<svg viewBox="0 0 5 6"><g/></svg>`, (dir) => {
       assert.throws(() => readLogo(dir, 'public/a.svg'), /no viewBox/, prolog)
     })
   }
+})
+
+test('a [ inside an unclosed DOCTYPE literal is not an internal subset', () => {
+  withLogo('<!DOCTYPE svg SYSTEM "a [', (dir) => {
+    assert.throws(() => readLogo(dir, 'public/a.svg'), /no viewBox/)
+  })
 })
 
 test('an unclosed DOCTYPE full of quoted literals is refused at once', () => {
