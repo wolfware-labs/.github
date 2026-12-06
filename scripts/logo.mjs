@@ -10,16 +10,16 @@ const SVG_SEPARATOR = /[ \t\r\n]*,[ \t\r\n]*|[ \t\r\n]+/
 // style. The <svg> tag is matched attribute by attribute, so a > inside a
 // quoted value does not end it.
 const ATTRIBUTE = /([^ \t\r\n=/>]+)[ \t\r\n]*=[ \t\r\n]*(?:"([^"]*)"|'([^']*)')/g
-// Comments, processing instructions and the DOCTYPE can hold <svg ...> text;
-// they are blanked out, same length, before the tag is looked for, so offsets
-// into the source stay valid. An unclosed one runs to the end of the file, as
-// XML reads it, and is matched once rather than rescanned from every later
-// start. A DOCTYPE is read only in its plain form, quoted literals included;
-// one that opens an internal subset ends at its [, which the group captures,
-// and is refused, since a subset's own comments and literals can hold ] and >
-// and logo exports never carry one.
+// Comments, CDATA sections, processing instructions and the DOCTYPE can hold
+// <svg ...> and </svg> text; they are blanked out, same length, before the
+// tags are looked for, so offsets into the source stay valid. An unclosed one
+// runs to the end of the file, as XML reads it, and is matched once rather
+// than rescanned from every later start. A DOCTYPE is read only in its plain
+// form, quoted literals included; one that opens an internal subset ends at
+// its [, which the group captures, and is refused, since a subset's own
+// comments and literals can hold ] and > and logo exports never carry one.
 const NOT_MARKUP =
-  /<!--[\s\S]*?(?:-->|$)|<\?[\s\S]*?(?:\?>|$)|<!DOCTYPE(?:[^[>"']|"[^"]*(?:"|$)|'[^']*(?:'|$))*(?:>|(\[)|$)/g
+  /<!--[\s\S]*?(?:-->|$)|<!\[CDATA\[[\s\S]*?(?:\]\]>|$)|<\?[\s\S]*?(?:\?>|$)|<!DOCTYPE(?:[^[>"']|"[^"]*(?:"|$)|'[^']*(?:'|$))*(?:>|(\[)|$)/g
 // An end tag may have whitespace before its >, as XML allows. Attribute values
 // are not skipped: a well-formed file cannot hold a raw < in one (XML 1.0
 // section 3.1, AttValue), and the reader expects well-formed logo exports.

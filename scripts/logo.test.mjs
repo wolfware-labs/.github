@@ -232,6 +232,25 @@ test('an <svg> that is never closed is an error naming the file', () => {
   }
 })
 
+test('markup text inside a CDATA section is not read as markup', () => {
+  const style = '<style><![CDATA[ <!DOCTYPE x [ ]]></style>'
+  withLogo(`<svg viewBox="0 0 5 6">${style}<g/></svg>`, (dir) => {
+    assert.equal(readLogo(dir, 'public/a.svg').inner, `${style}<g/>`)
+  })
+  for (const source of [
+    '<svg viewBox="0 0 5 6"><style><![CDATA[content:"</svg>"]]></style><g/>',
+    '<svg viewBox="0 0 5 6"><g/><![CDATA[ </svg>',
+  ]) {
+    withLogo(source, (dir) => {
+      assert.throws(
+        () => readLogo(dir, 'public/a.svg'),
+        /public\/a\.svg: no <\/svg>/,
+        source,
+      )
+    })
+  }
+})
+
 test('a logo without a viewBox is an error naming the file', () => {
   withLogo('<svg xmlns="x"><g/></svg>', (dir) => {
     assert.throws(() => readLogo(dir, 'public/a.svg'), /public\/a\.svg.*viewBox/)
