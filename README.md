@@ -54,8 +54,8 @@ them at the repository root to apply org-wide:
 `CODE_OF_CONDUCT.md` · `CONTRIBUTING.md` · `SECURITY.md` · `SUPPORT.md` · `FUNDING.yml` ·
 `ISSUE_TEMPLATE/` · `PULL_REQUEST_TEMPLATE.md`
 
-`SECURITY.md` is in place: it sends vulnerability reports to security@wolfware.dev or to the
-repository's private reporting form.
+`SECURITY.md` is in place: it sends vulnerability reports to security@wolfware.dev, or to the
+repository's private reporting form where the repository has it turned on.
 
 Note that `README.md` is *not* among the files GitHub inherits, so this one is only visible to people
 who open this repository directly.
